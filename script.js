@@ -76,7 +76,7 @@
 
     // Clock hidden, balloons shown
     if (els.clock) els.clock.style.display = 'none';
-    if (els.message) els.message.innerHTML = "It's midnight! 🎆🎉 Happy 2027 — your wishes are floating up.";
+    if (els.message) els.message.innerHTML = "🎆<strong> HAPPY NEW YEAR 2027! 🎆</strong><br><small>Your wishes are floating up to the balloons...</small>";
     if (els.wishBox) {
       els.wishBox.setAttribute('aria-hidden', 'false');
       els.wishBox.style.display = 'block';
