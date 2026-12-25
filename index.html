@@ -1,67 +1,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hello 2027 — Midnight Countdown</title>
-<link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hello 2027 — Midnight Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- Confetti canvas (full screen, behind content) -->
-<canvas id="confetti" class="confetti-canvas"></canvas>
+  <!-- Rising Wish Balloons Layer (Midnight Reveal) -->
+  <div id="balloon-stage" class="balloon-stage" aria-hidden="true"></div>
 
-<nav class="top-nav">
-  <a href="index.html" class="logo">Hello 2027 ✨</a>
-  <div class="nav-links">
-    <a href="index.html" class="active">Countdown</a>
-    <a href="wishes.html">Wish Lanterns</a>
-    <a href="letter.html">Letter to 2027</a>
-    <a href="resolutions.html">Resolutions</a>
-  </div>
-  <button id="soundBtn" class="sound-btn" aria-label="Toggle music">♪</button>
-</nav>
-
-<main class="countdown-page">
-  <header class="hero">
-    <h1 class="big-year">2027</h1>
-    <h2>Counting down to midnight</h2>
-    <p class="subtitle">A personal surprise site for the first minutes of the new year.</p>
+  <!-- Minimal Centered Pill Navigation -->
+  <header class="site-header">
+    <nav class="pill-nav" aria-label="Primary navigation">
+      <a href="index.html" class="pill" aria-current="page">Countdown</a>
+      <a href="wishes.html" class="pill">Wish Lanterns</a>
+      <a href="letter.html" class="pill">Letter to 2027</a>
+      <a href="resolutions.html" class="pill">Resolution Tracker</a>
+    </nav>
   </header>
 
-  <div class="countdown-card">
-    <div class="clock" id="clock">
-      <div class="unit"><span class="value" id="days">00</span><span class="label">Days</span></div>
-      <div class="unit"><span class="value" id="hours">00</span><span class="label">Hours</span></div>
-      <div class="unit"><span class="value" id="minutes">00</span><span class="label">Minutes</span></div>
-      <div class="unit"><span class="value" id="seconds">00</span><span class="label">Seconds</span></div>
+  <main class="countdown-main">
+
+    <!-- Pre-Midnight State -->
+    <section id="countdown-panel" class="countdown-panel" aria-labelledby="stage-heading">
+      <h1 id="stage-heading" class="display-title">
+        <span class="text-tertiary">Hello</span> <span class="text-primary italic">2027</span>
+      </h1>
+
+      <p class="eyebrow">January 1, 2027 (Local Time)</p>
+
+      <!-- Minimal Flip-Box Countdown -->
+      <div class="flip-row" role="timer" aria-label="Countdown to January 1, 2027">
+        <div class="flip-unit">
+          <div class="flip-box"><span id="cd-days" class="flip-num c-primary">00</span></div>
+          <span class="flip-label">Days</span>
+        </div>
+
+        <span class="colon" aria-hidden="true">:</span>
+
+        <div class="flip-unit">
+          <div class="flip-box"><span id="cd-hours" class="flip-num c-secondary">00</span></div>
+          <span class="flip-label">Hours</span>
+        </div>
+
+        <span class="colon" aria-hidden="true">:</span>
+
+        <div class="flip-unit">
+          <div class="flip-box"><span id="cd-minutes" class="flip-num c-tertiary">00</span></div>
+          <span class="flip-label">Minutes</span>
+        </div>
+
+        <span class="colon" aria-hidden="true">:</span>
+
+        <div class="flip-unit">
+          <div class="flip-box"><span id="cd-seconds" class="flip-num c-primary">00</span></div>
+          <span class="flip-label">Seconds</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Midnight Reveal State (shown at Jan 1, 2027 00:00:00 or via preview) -->
+    <section id="midnight-panel" class="midnight-panel" aria-labelledby="midnight-heading" hidden>
+      <span class="midnight-pill">
+        <span class="material-symbols-outlined" aria-hidden="true">celebration</span>
+        <span>It is midnight</span>
+      </span>
+      <h1 id="midnight-heading" class="display-title midnight-title">HAPPY NEW YEAR 2027!</h1>
+      <p class="midnight-text">Your wishes are rising into the new year. May 2027 bring steady joy, kind mornings, and bold beginnings.</p>
+      <div class="midnight-actions">
+        <button id="fire-crackers-btn" type="button" class="btn-gradient btn-pill">
+          <span class="material-symbols-outlined" aria-hidden="true">flare</span>
+          <span>Firework burst</span>
+        </button>
+        <button id="reset-preview-btn" type="button" class="btn-secondary" hidden>
+          <span>Back to countdown</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Minimal Wish Card -->
+    <article class="card wish-card">
+      <h2 class="wish-title">What's your wish for the new year?</h2>
+
+      <form id="wish-form" class="wish-form">
+        <input id="wish-input" class="text-input" type="text" maxlength="120" autocomplete="off"
+               aria-label="What's your wish for the new year?"
+               placeholder="e.g., Spend more time with family, Learn to play guitar...">
+        <button type="submit" class="btn-gradient btn-block">Share your wish</button>
+      </form>
+
+      <div id="saved-wishes-wrap" class="saved-wishes" hidden>
+        <span id="wish-status" class="wish-status" hidden>Saved for midnight</span>
+        <ul id="wish-list" class="wish-chips"></ul>
+      </div>
+    </article>
+
+    <button id="preview-midnight-btn" type="button" class="preview-btn">
+      <span class="material-symbols-outlined" aria-hidden="true">celebration</span>
+      <span>Preview midnight reveal</span>
+    </button>
+
+  </main>
+
+  <!-- Minimal Footer with Music Box -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-spacer" aria-hidden="true"></div>
+      <p class="footer-text">A zero-cost, zero-backend personal site by you.</p>
+      <button id="music-toggle" class="music-btn" type="button" aria-label="Toggle Auld Lang Syne music box" aria-pressed="false">
+        <span class="material-symbols-outlined music-icon" aria-hidden="true">music_note</span>
+        <span class="music-label">Auld Lang Syne music box</span>
+      </button>
     </div>
-
-    <div class="wish-box" id="wishBox" aria-hidden="true">
-      <h3>✨ Make a wish ✨</h3>
-      <textarea id="wishInput" placeholder="Type your wish for 2027..."></textarea>
-      <button id="sendWish" class="btn">Send to the balloons 🎈</button>
-      <p class="hint">Your wish joins the midnight balloon release.</p>
-    </div>
-
-    <div id="countdownMessage" class="countdown-message">
-      The balloons rise at 12:00 AM. Type a wish above to send it skyward.
-    </div>
-  </div>
-
-  <div class="balloon-stage" id="balloonStage" aria-hidden="true">
-    <!-- Balloons are injected here at midnight -->
-  </div>
-
-  <footer class="page-footer">
-    <p>Made with sparkles for the new year.</p>
   </footer>
-</main>
 
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

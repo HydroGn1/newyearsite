@@ -1,191 +1,265 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wish Lanterns — Hello 2027</title>
-<link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
-<style>
-  .lantern-page canvas { display: block; }
-  .lantern-ui { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); width: min(600px, 92vw); background: rgba(255,255,255,0.92); padding: 24px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); z-index: 10; text-align: center; }
-  .lantern-ui h2 { margin: 0 0 10px; font-family: 'Playfair Display', serif; color: #4a1d2e; }
-  .lantern-ui p { margin: 0 0 16px; color: #6b6b6b; font-size: 0.95rem; }
-  .lantern-ui textarea { width: 100%; min-height: 90px; border: 2px solid #e3d9e8; border-radius: 10px; padding: 12px; font-family: inherit; font-size: 1rem; resize: vertical; }
-  .lantern-row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
-  .lantern-row button { flex: 1; }
-  .lantern-count { margin-top: 14px; font-size: 0.85rem; color: #888; }
-  .back-link { grid-area: back; justify-self: start; font-size: 0.9rem; color: #8a6fb8; text-decoration: none; margin-top: 10px; }
-  .back-link:hover { color: #7a5cb3; text-decoration: underline; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wish Lanterns — Hello 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<nav class="top-nav">
-  <a href="index.html" class="logo">Hello 2027 ✨</a>
-  <div class="nav-links">
-    <a href="index.html">Countdown</a>
-    <a href="wishes.html" class="active">Wish Lanterns</a>
-    <a href="letter.html">Letter to 2027</a>
-    <a href="resolutions.html">Resolutions</a>
-  </div>
-  <button id="soundBtn" class="sound-btn" aria-label="Toggle music">♪</button>
-</nav>
+  <!-- Minimal Centered Pill Navigation -->
+  <header class="site-header">
+    <nav class="pill-nav" aria-label="Primary navigation">
+      <a href="index.html" class="pill">Countdown</a>
+      <a href="wishes.html" class="pill" aria-current="page">Wish Lanterns</a>
+      <a href="letter.html" class="pill">Letter to 2027</a>
+      <a href="resolutions.html" class="pill">Resolution Tracker</a>
+    </nav>
+  </header>
 
-<main class="lantern-page">
-  <a href="index.html" class="back-link">← Back to countdown</a>
+  <main class="page-main">
 
-  <div class="hero small-hero">
-    <h1>Wish Lanterns</h1>
-    <p>Type a wish, release a lantern, and watch it float into the night sky.</p>
-  </div>
+    <section class="page-head-row">
+      <div class="page-head-left">
+        <h1 class="headline">
+          <span class="text-tertiary">Wish</span> <span class="text-primary italic">Lanterns</span>
+        </h1>
+        <p class="page-sub">Release a glowing paper lantern into the 2027 night sky.</p>
+      </div>
+      <div class="count-pill">
+        <span id="lantern-count" class="count-mono">0 lanterns aloft</span>
+      </div>
+    </section>
 
-  <canvas id="lanternCanvas"></canvas>
-
-  <div class="lantern-ui">
-    <h2>Release a lantern 🏮</h2>
-    <p>Your wish drifts up and joins the sky.</p>
-    <textarea id="wishText" placeholder="e.g. Peace, joy, and a new beginning…"></textarea>
-    <div class="lantern-row">
-      <button id="releaseBtn" class="btn">Release lantern</button>
-      <button id="clearBtn" class="btn outline">Clear sky</button>
+    <!-- Starry Sky Canvas -->
+    <div class="sky-card">
+      <canvas id="lantern-canvas" aria-label="Starry night sky with floating wish lanterns"></canvas>
     </div>
-    <div class="lantern-count" id="lanternCount">Lanterns in the sky: <span id="countDisplay">0</span></div>
-  </div>
-</main>
 
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<script src="script.js"></script>
-<script>
-  // Wish lanterns logic (runs only on this page)
-  const canvas = document.getElementById('lanternCanvas');
-  const ctx = canvas.getContext('2d');
-  const wishText = document.getElementById('wishText');
-  const releaseBtn = document.getElementById('releaseBtn');
-  const clearBtn = document.getElementById('clearBtn');
-  const countDisplay = document.getElementById('countDisplay');
+    <!-- Minimal Lantern Composer -->
+    <article class="card">
+      <form id="lantern-form" class="lantern-form">
+        <input id="lantern-input" class="text-input" type="text" maxlength="80" autocomplete="off"
+               aria-label="Inscribe your lantern"
+               placeholder="Write a wish to release into the sky...">
+        <div class="lantern-actions">
+          <button type="submit" class="btn-gradient">
+            <span class="material-symbols-outlined" aria-hidden="true">flare</span>
+            <span>Release lantern</span>
+          </button>
+          <button id="clear-sky-btn" type="button" class="btn-secondary">Clear sky</button>
+        </div>
+      </form>
+    </article>
 
-  let width, height;
-  let lanterns = [];
-  let particles = [];
+  </main>
 
-  function resize() {
-    width = canvas.width = canvas.parentElement.clientWidth || window.innerWidth;
-    height = canvas.height = window.innerHeight - 140;
-  }
-  window.addEventListener('resize', resize);
-  resize();
+  <!-- Minimal Footer with Music Box -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-spacer" aria-hidden="true"></div>
+      <p class="footer-text">A zero-cost, zero-backend personal site by you.</p>
+      <button id="music-toggle" class="music-btn" type="button" aria-label="Toggle Auld Lang Syne music box" aria-pressed="false">
+        <span class="material-symbols-outlined music-icon" aria-hidden="true">music_note</span>
+        <span class="music-label">Auld Lang Syne music box</span>
+      </button>
+    </div>
+  </footer>
 
-  const colors = ['#ff6b6b', '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd', '#48dbfb', '#ff9ff3', '#ffbe76'];
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Wish Lanterns logic (runs only on this page)
+    (function () {
+      const STORAGE_KEY = 'hello2027_lanterns';
+      const DEFAULT_LANTERNS = ['Quiet mornings', 'More laughter', 'Brave steps'];
 
-  class Lantern {
-    constructor(wish) {
-      this.x = width / 2 + (Math.random() - 0.5) * 60;
-      this.y = height + 40;
-      this.w = 26;
-      this.h = 40;
-      this.color = colors[Math.floor(Math.random() * colors.length)];
-      this.speed = 1.2 + Math.random() * 1.4;
-      this.wobble = Math.random() * Math.PI * 2;
-      this.wish = wish;
-      this.released = false;
-      this.finished = false;
-      this.alpha = 1;
-    }
-    update() {
-      if (!this.released) return;
-      this.y -= this.speed;
-      this.x += Math.sin(this.wobble + this.y * 0.02) * 0.5;
-      if (this.y < -60) this.finished = true;
-    }
-    draw() {
-      ctx.save();
-      ctx.globalAlpha = this.alpha;
-      // balloon body
-      ctx.fillStyle = this.color;
-      ctx.beginPath();
-      ctx.moveTo(this.x, this.y);
-      ctx.bezierCurveTo(this.x - this.w/2, this.y, this.x - this.w/2, this.y - this.h, this.x, this.y - this.h + 8);
-      ctx.bezierCurveTo(this.x + this.w/2, this.y - this.h, this.x + this.w/2, this.y, this.x, this.y);
-      ctx.fill();
-      // glow
-      ctx.shadowColor = this.color;
-      ctx.shadowBlur = 12;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      // basket
-      ctx.fillStyle = '#b08d57';
-      ctx.fillRect(this.x - 6, this.y - this.h + 10, 12, 6);
-      // string
-      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(this.x, this.y - this.h + 8);
-      ctx.lineTo(this.x, this.y - this.h + 16);
-      ctx.stroke();
-      // wish label on lantern
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 11px Outfit, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(this.wish.length > 14 ? this.wish.slice(0,14) + '…' : this.wish, this.x, this.y - this.h/2 + 4);
-      ctx.restore();
-    }
-  }
+      const canvas = document.getElementById('lantern-canvas');
+      const ctx = canvas.getContext('2d');
+      const form = document.getElementById('lantern-form');
+      const input = document.getElementById('lantern-input');
+      const clearBtn = document.getElementById('clear-sky-btn');
+      const countEl = document.getElementById('lantern-count');
 
-  function release() {
-    const text = wishText.value.trim();
-    if (!text) {
-      wishText.focus();
-      return;
-    }
-    lanterns.push(new Lantern(text));
-    wishText.value = '';
-    countDisplay.textContent = lanterns.filter(l => !l.finished).length;
-    // little pop
-    confetti({
-      particleCount: 40,
-      spread: 70,
-      origin: { y: 0.8 },
-      colors: colors,
-    });
-  }
-  releaseBtn.addEventListener('click', release);
-  wishText.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); release(); } });
+      let lanterns = [];
+      let stars = [];
 
-  clearBtn.addEventListener('click', () => {
-    lanterns = [];
-    particles = [];
-    countDisplay.textContent = '0';
-  });
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initStars(w, h);
+      }
 
-  function animate() {
-    ctx.clearRect(0, 0, width, height);
+      function initStars(w, h) {
+        stars = [];
+        for (let i = 0; i < 65; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.7 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
 
-    // stars
-    ctx.fillStyle = '#fff';
-    for (let i = 0; i < 60; i++) {
-      const sx = (i * 137) % width;
-      const sy = (i * 73) % height;
-      const alpha = 0.3 + 0.7 * Math.sin(Date.now() * 0.002 + i);
-      ctx.globalAlpha = alpha;
-      ctx.fillRect(sx, sy, 1.5, 1.5);
-    }
-    ctx.globalAlpha = 1;
+      function loadLanterns() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              return parsed.filter(t => typeof t === 'string' && t.trim());
+            }
+          }
+        } catch (e) { /* ignore */ }
+        return DEFAULT_LANTERNS.slice();
+      }
 
-    // moon
-    ctx.fillStyle = 'rgba(255,255,220,0.35)';
-    ctx.beginPath();
-    ctx.arc(width - 90, 90, 40, 0, Math.PI * 2);
-    ctx.fill();
+      function saveLanterns() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lanterns.map(l => l.text)));
+        } catch (e) { /* ignore */ }
+      }
 
-    lanterns.forEach(l => { l.update(); l.draw(); });
-    lanterns = lanterns.filter(l => !l.finished);
+      function spawnLantern(text, randomY) {
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width || 800;
+        const h = rect.height || 384;
+        lanterns.push({
+          text,
+          x: 60 + Math.random() * Math.max(120, w - 120),
+          y: randomY ? 50 + Math.random() * Math.max(60, h - 90) : h - 24,
+          vy: 0.25 + Math.random() * 0.25,
+          sway: Math.random() * Math.PI * 2,
+          scale: 0.85 + Math.random() * 0.25,
+        });
+        updateCount();
+      }
 
-    requestAnimationFrame(animate);
-  }
-  animate();
-</script>
+      function updateCount() {
+        countEl.textContent = lanterns.length + (lanterns.length === 1 ? ' lantern aloft' : ' lanterns aloft');
+      }
+
+      function roundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, w, h, r);
+        } else {
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+      }
+
+      function draw() {
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (!w || !h) {
+          requestAnimationFrame(draw);
+          return;
+        }
+
+        ctx.fillStyle = '#050B2A';
+        ctx.fillRect(0, 0, w, h);
+
+        // Twinkling stars
+        const t = Date.now() * 0.0015;
+        stars.forEach((s) => {
+          const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t + s.phase));
+          ctx.fillStyle = 'rgba(221, 225, 255, ' + alpha.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Floating wish lanterns
+        lanterns.forEach((l) => {
+          l.y -= l.vy;
+          l.sway += 0.015;
+          const drawX = l.x + Math.sin(l.sway) * 8;
+          if (l.y < -60) l.y = h + 40;
+
+          ctx.save();
+          ctx.translate(drawX, l.y);
+          ctx.scale(l.scale, l.scale);
+
+          const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+          grad.addColorStop(0, 'rgba(252, 184, 138, 0.42)');
+          grad.addColorStop(1, 'rgba(252, 184, 138, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#E9A77A';
+          roundedRect(-14, -20, 28, 36, 6);
+          ctx.fill();
+
+          ctx.fillStyle = '#FCB88A';
+          roundedRect(-10, -14, 20, 24, 4);
+          ctx.fill();
+
+          ctx.fillStyle = '#DDE1FF';
+          ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          const label = l.text.length > 26 ? l.text.slice(0, 25) + '…' : l.text;
+          ctx.fillText(label, 0, 32);
+
+          ctx.restore();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+          input.focus();
+          return;
+        }
+        spawnLantern(text, false);
+        saveLanterns();
+        input.value = '';
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 40,
+            spread: 70,
+            origin: { y: 0.8 },
+            colors: ['#CDE1FF', '#FCB88A', '#FAD3FF', '#8CD9A5'],
+          });
+        }
+      });
+
+      clearBtn.addEventListener('click', () => {
+        lanterns = [];
+        saveLanterns();
+        updateCount();
+      });
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      loadLanterns().forEach((text) => spawnLantern(text, true));
+      updateCount();
+      draw();
+    })();
+  </script>
 </body>
 </html>

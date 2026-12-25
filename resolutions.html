@@ -1,183 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Resolution Tracker — Hello 2027</title>
-<link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
-<style>
-  .res-page { max-width: 640px; margin: 0 auto; padding: 20px 16px 90px; }
-  .res-page .hero { text-align: center; margin-bottom: 26px; }
-  .res-page .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.6rem; margin: 0 0 8px; color: #4a1d2e; }
-  .res-page .hero p { color: #6b6b6b; margin: 0; }
-  .progress-wrap { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); margin-bottom: 22px; border: 1px solid #f0e6f2; }
-  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; margin-bottom: 8px; font-weight: 600; }
-  .progress-bar { height: 10px; background: #ede9f4; border-radius: 6px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg,#8a6fb8,#4a1d2e); border-radius: 6px; transition: width .5s ease; position: relative; }
-  .progress-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent); animation: shimmer 2s infinite; }
-  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
-  .res-list { display: flex; flex-direction: column; gap: 12px; }
-  .empty-state { text-align: center; padding: 30px 16px; color: #9b8fb8; background: #fff; border: 2px dashed #e9def3; border-radius: 14px; font-size: 1rem; line-height: 1.7; }
-  .empty-state small { color: #b0a8c4; font-size: 0.85rem; }
-  .res-item { background: #fff; border: 2px solid #f0e6f2; border-radius: 14px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); transition: transform .2s, border-color .2s; }
-  .res-item:hover { transform: translateY(-2px); border-color: #e1bee7; }
-  .res-item.done { opacity: 0.7; border-color: #d1d5db; }
-  .res-item.done .res-text { text-decoration: line-through; color: #9ca3af; }
-  .checkbox { width: 24px; height: 24px; border-radius: 8px; border: 2px solid #8a6fb8; background: #fff; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; font-size: 1rem; transition: all .2s; position: relative; }
-  .checkbox:active { transform: scale(0.92); }
-  .checkbox.checked { background: #8a6fb8; border-color: #8a6fb8; color: #fff; }
-  .res-text { flex: 1; font-family: Outfit, sans-serif; font-size: 1rem; color: #333; }
-  .res-item.done .checkbox { background: #8a6fb8; border-color: #8a6fb8; }
-  .add-res { display: flex; gap: 8px; margin-top: 18px; }
-  .add-res input { flex: 1; padding: 12px 14px; border: 2px solid #ede9f4; border-radius: 12px; font-family: inherit; font-size: 0.95rem; }
-  .add-res input:focus { outline: none; border-color: #8a6fb8; }
-  .celebration { text-align: center; margin-top: 26px; padding: 20px; background: linear-gradient(135deg,#fdf2f8,#f3e8ff); border-radius: 16px; border: 1px dashed #e1bee7; display: none; }
-  .celebration.show { display: block; animation: pop .5s ease; }
-  @keyframes pop { 0%{transform:scale(.95)} 100%{transform:scale(1)} }
-  .celebration h3 { margin: 0 0 8px; color: #7a3e9d; font-family: 'Playfair Display', serif; }
-  .celebration p { margin: 0; color: #6b6b6b; }
-  .back-link { grid-area: back; justify-self: start; font-size: 0.9rem; color: #8a6fb8; text-decoration: none; margin-top: 10px; }
-  .back-link:hover { color: #7a5cb3; text-decoration: underline; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resolution Tracker — Hello 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<nav class="top-nav">
-  <a href="index.html" class="logo">Hello 2027 ✨</a>
-  <div class="nav-links">
-    <a href="index.html">Countdown</a>
-    <a href="wishes.html">Wish Lanterns</a>
-    <a href="letter.html">Letter to 2027</a>
-    <a href="resolutions.html" class="active">Resolutions</a>
-  </div>
-  <button id="soundBtn" class="sound-btn" aria-label="Toggle music">♪</button>
-</nav>
+  <!-- Minimal Centered Pill Navigation -->
+  <header class="site-header">
+    <nav class="pill-nav" aria-label="Primary navigation">
+      <a href="index.html" class="pill">Countdown</a>
+      <a href="wishes.html" class="pill">Wish Lanterns</a>
+      <a href="letter.html" class="pill">Letter to 2027</a>
+      <a href="resolutions.html" class="pill" aria-current="page">Resolution Tracker</a>
+    </nav>
+  </header>
 
-<main class="res-page">
-  <a href="index.html" class="back-link">← Back to countdown</a>
+  <main class="page-main narrow">
 
-  <div class="hero small-hero">
-    <h1>2027 Resolutions</h1>
-    <p>Fresh-start visuals that keep working well into January.</p>
-  </div>
+    <section class="page-head-center">
+      <h1 class="headline">
+        <span class="text-tertiary">Resolution</span> <span class="text-primary italic">Tracker</span>
+      </h1>
+      <p class="page-sub">Add small, honest promises for 2027 and check them off as the year unfolds.</p>
+    </section>
 
-  <div class="progress-wrap">
-    <div class="progress-label"><span id="progText">0%</span> complete</div>
-    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
-  </div>
+    <!-- Progress Card -->
+    <article class="card">
+      <div class="progress-head">
+        <span class="card-title">Progress</span>
+        <span id="progress-label" class="progress-label">0 of 0 completed</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Resolution progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-bar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <div id="celebrate-banner" class="celebrate-banner" hidden>
+        <span class="material-symbols-outlined" aria-hidden="true">celebration</span>
+        <span>Every 2027 resolution checked! Well done.</span>
+      </div>
+    </article>
 
-  <div class="res-list" id="resList">
-    <!-- items injected by JS -->
-  </div>
+    <!-- Add & List Card -->
+    <article class="card card-spacious">
+      <form id="resolution-form" class="resolution-form">
+        <input id="resolution-input" class="text-input" type="text" maxlength="100" autocomplete="off"
+               aria-label="New resolution" placeholder="Call my parents every Sunday...">
+        <button type="submit" class="btn-gradient">Add resolution</button>
+      </form>
 
-  <div class="add-res">
-    <input type="text" id="newRes" placeholder="Add a new resolution…" maxlength="60">
-    <button id="addResBtn" class="btn">Add</button>
-  </div>
+      <div id="empty-state" class="empty-state">
+        <p>No resolutions yet — add one small promise for 2027.</p>
+      </div>
 
-  <div class="celebration" id="celebration">
-    <h3>All done! 🎉</h3>
-    <p>You're off to a brilliant start in 2027.</p>
-  </div>
-</main>
+      <ul id="resolution-list" class="resolution-list" hidden></ul>
+    </article>
 
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<script src="script.js"></script>
-<script>
-  const STORAGE_KEY = 'hello2027_resolutions';
-  const resList = document.getElementById('resList');
-  const newResInput = document.getElementById('newRes');
-  const addResBtn = document.getElementById('addResBtn');
-  const progFill = document.getElementById('progFill');
-  const progText = document.getElementById('progText');
-  const celebration = document.getElementById('celebration');
+  </main>
 
-  // Previously shipped pre-written resolutions — removed on purpose.
-  const LEGACY_DEFAULTS = [
-    'Read 12 books',
-    'Code something every week',
-    'Call family every Sunday',
-    'Drink more water',
-    'Write one letter a month',
-  ];
-  const CLEANED_KEY = 'hello2027_resolutions_cleaned';
+  <!-- Minimal Footer with Music Box -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-spacer" aria-hidden="true"></div>
+      <p class="footer-text">A zero-cost, zero-backend personal site by you.</p>
+      <button id="music-toggle" class="music-btn" type="button" aria-label="Toggle Auld Lang Syne music box" aria-pressed="false">
+        <span class="material-symbols-outlined music-icon" aria-hidden="true">music_note</span>
+        <span class="music-label">Auld Lang Syne music box</span>
+      </button>
+    </div>
+  </footer>
 
-  // Start with a blank checklist — no pre-written resolutions.
-  let resolutions = [];
-  try {
-    resolutions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch (e) {
-    resolutions = [];
-  }
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Resolution Tracker logic (runs only on this page)
+    (function () {
+      const STORAGE_KEY = 'hello2027_resolutions';
+      const CLEANED_KEY = 'hello2027_resolutions_cleaned';
 
-  // One-time cleanup: strip any old pre-written defaults that got auto-saved before.
-  if (!localStorage.getItem(CLEANED_KEY)) {
-    resolutions = resolutions.filter(r => !LEGACY_DEFAULTS.includes(r.text));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(resolutions));
-    localStorage.setItem(CLEANED_KEY, '1');
-  }
+      // Previously shipped pre-written resolutions — removed on purpose.
+      const LEGACY_DEFAULTS = [
+        'Read 12 books',
+        'Code something every week',
+        'Call family every Sunday',
+        'Drink more water',
+        'Write one letter a month',
+      ];
 
-  function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(resolutions));
-    render();
-  }
+      const form = document.getElementById('resolution-form');
+      const input = document.getElementById('resolution-input');
+      const list = document.getElementById('resolution-list');
+      const emptyState = document.getElementById('empty-state');
+      const progressLabel = document.getElementById('progress-label');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTrack = progressBar.parentElement;
+      const celebrateBanner = document.getElementById('celebrate-banner');
 
-  function render() {
-    resList.innerHTML = '';
-    const doneCount = resolutions.filter(r => r.done).length;
-    const total = resolutions.length;
-    const pct = total ? Math.round((doneCount / total) * 100) : 0;
-    progFill.style.width = pct + '%';
-    progText.textContent = pct + '%';
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter(item => item && typeof item.text === 'string')
+            .map(item => ({ text: item.text, done: !!item.done }));
+        } catch (e) {
+          return [];
+        }
+      }
 
-    if (total === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'empty-state';
-      empty.innerHTML = 'No resolutions yet ✨<br><small>Add your first one below to start your 2027 checklist.</small>';
-      resList.appendChild(empty);
-    }
+      function saveItems(items) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) { /* ignore */ }
+      }
 
-    resolutions.forEach((res, i) => {
-      const el = document.createElement('div');
-      el.className = 'res-item' + (res.done ? ' done' : '');
-      el.innerHTML = `
-        <div class="checkbox ${res.done ? 'checked' : ''}" role="checkbox" aria-checked="${res.done}" tabindex="0">✓</div>
-        <div class="res-text">${escapeHtml(res.text)}</div>
-        <button class="del" aria-label="Delete" title="Delete" style="background:none;border:none;color:#cbd5e1;font-size:1.2rem;cursor:pointer;padding:4px;border-radius:6px;">×</button>
-      `;
-      const cb = el.querySelector('.checkbox');
-      const del = el.querySelector('.del');
-      cb.addEventListener('click', () => { resolutions[i].done = !resolutions[i].done; save(); });
-      cb.addEventListener('keydown', (e) => { if (e.key === 'Enter') { resolutions[i].done = !resolutions[i].done; save(); } });
-      del.addEventListener('click', () => { resolutions.splice(i, 1); save(); });
-      resList.appendChild(el);
-    });
+      // One-time cleanup: strip any old pre-written defaults that were auto-saved before.
+      try {
+        if (!localStorage.getItem(CLEANED_KEY)) {
+          const cleaned = loadItems().filter(item => !LEGACY_DEFAULTS.includes(item.text));
+          saveItems(cleaned);
+          localStorage.setItem(CLEANED_KEY, '1');
+        }
+      } catch (e) { /* ignore */ }
 
-    if (total && doneCount === total) {
-      celebration.classList.add('show');
-      confetti({ particleCount: 120, spread: 100, origin: { y: 0.6 }, colors: ['#8a6fb8','#4a1d2e','#feca57','#ff9ff3'] });
-    } else {
-      celebration.classList.remove('show');
-    }
-  }
+      function fireCelebration() {
+        if (typeof confetti !== 'function') return;
+        const colors = ['#CDE1FF', '#FCB88A', '#FAD3FF', '#8CD9A5'];
+        confetti({ particleCount: 110, spread: 100, origin: { y: 0.6 }, colors });
+        setTimeout(() => {
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 70, spread: 75, origin: { x: 0.2, y: 0.55 }, colors });
+          }
+        }, 160);
+        setTimeout(() => {
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 70, spread: 75, origin: { x: 0.8, y: 0.55 }, colors });
+          }
+        }, 320);
+      }
 
-  function escapeHtml(t) {
-    const d = document.createElement('div'); d.textContent = t; return d.innerHTML;
-  }
+      function render(checkCelebration) {
+        const items = loadItems();
+        const total = items.length;
+        const done = items.filter(item => item.done).length;
 
-  addResBtn.addEventListener('click', () => {
-    const t = newResInput.value.trim();
-    if (!t) return;
-    resolutions.push({ text: t, done: false });
-    newResInput.value = '';
-    save();
-  });
-  newResInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { addResBtn.click(); } });
+        progressLabel.textContent = done + ' of ' + total + ' completed';
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        progressBar.style.width = pct + '%';
+        progressTrack.setAttribute('aria-valuenow', String(pct));
+        progressTrack.setAttribute('aria-valuetext', done + ' of ' + total + ' completed');
 
-  render();
-</script>
+        const allDone = total > 0 && done === total;
+        celebrateBanner.hidden = !allDone;
+        if (checkCelebration && allDone) {
+          fireCelebration();
+        }
+
+        list.innerHTML = '';
+        if (total === 0) {
+          emptyState.hidden = false;
+          list.hidden = true;
+          return;
+        }
+        emptyState.hidden = true;
+        list.hidden = false;
+
+        items.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = 'resolution-item' + (item.done ? ' done' : '');
+
+          const label = document.createElement('label');
+          label.className = 'resolution-label';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'resolution-check';
+          checkbox.checked = item.done;
+          checkbox.setAttribute('aria-label', 'Mark "' + item.text + '" as done');
+          checkbox.addEventListener('change', () => {
+            const current = loadItems();
+            if (!current[idx]) return;
+            current[idx].done = checkbox.checked;
+            saveItems(current);
+            render(true);
+          });
+
+          const span = document.createElement('span');
+          span.className = 'resolution-text';
+          span.textContent = item.text;
+
+          label.appendChild(checkbox);
+          label.appendChild(span);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'delete-btn';
+          delBtn.title = 'Delete';
+          delBtn.setAttribute('aria-label', 'Delete resolution');
+          const icon = document.createElement('span');
+          icon.className = 'material-symbols-outlined';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = 'delete';
+          delBtn.appendChild(icon);
+          delBtn.addEventListener('click', () => {
+            const current = loadItems();
+            current.splice(idx, 1);
+            saveItems(current);
+            render(false);
+          });
+
+          li.appendChild(label);
+          li.appendChild(delBtn);
+          list.appendChild(li);
+        });
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+          input.focus();
+          return;
+        }
+        const items = loadItems();
+        items.push({ text, done: false });
+        saveItems(items);
+        input.value = '';
+        render(false);
+      });
+
+      render(false);
+    })();
+  </script>
 </body>
 </html>

@@ -2,172 +2,297 @@
  * Hello 2027 — shared site logic
  *
  * - Midnight countdown to 1 Jan 2027 00:00:00 (local time)
- * - Confetti bursts periodically + big burst at midnight
- * - Balloon "wish" animation at 12:00 AM
+ * - Firework/cracker confetti bursts + grand finale at midnight
+ * - Rising wish balloons carrying saved wishes at midnight
+ * - Preview midnight reveal
  * - Procedural music-box "Auld Lang Syne" (Web Audio API)
  */
 
 (() => {
   'use strict';
 
-  const TARGET = new Date('January 1, 2027 00:00:00').getTime();
+  const TARGET = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  const WISH_KEY = 'hello2027_wishes';
+  const DEFAULT_WISHES = ['Health & calm mornings', 'More time with family', 'Learn something new'];
+  const CONFETTI_COLORS = ['#CDE1FF', '#FCB88A', '#FAD3FF', '#8CD9A5'];
 
-  // DOM
-  const els = {
-    days: document.getElementById('days'),
-    hours: document.getElementById('hours'),
-    minutes: document.getElementById('minutes'),
-    seconds: document.getElementById('seconds'),
-    clock: document.getElementById('clock'),
-    message: document.getElementById('countdownMessage'),
-    wishBox: document.getElementById('wishBox'),
-    balloonStage: document.getElementById('balloonStage'),
-    soundBtn: document.getElementById('soundBtn'),
-    sendWish: document.getElementById('sendWish'),
-    wishInput: document.getElementById('wishInput'),
+  // DOM — countdown page
+  const cd = {
+    days: document.getElementById('cd-days'),
+    hours: document.getElementById('cd-hours'),
+    minutes: document.getElementById('cd-minutes'),
+    seconds: document.getElementById('cd-seconds'),
+    countdownPanel: document.getElementById('countdown-panel'),
+    midnightPanel: document.getElementById('midnight-panel'),
+    balloonStage: document.getElementById('balloon-stage'),
+    wishForm: document.getElementById('wish-form'),
+    wishInput: document.getElementById('wish-input'),
+    wishList: document.getElementById('wish-list'),
+    savedWishesWrap: document.getElementById('saved-wishes-wrap'),
+    wishStatus: document.getElementById('wish-status'),
+    previewBtn: document.getElementById('preview-midnight-btn'),
+    resetBtn: document.getElementById('reset-preview-btn'),
+    fireCrackersBtn: document.getElementById('fire-crackers-btn'),
   };
+  const soundBtn = document.getElementById('music-toggle');
 
-  let midnightFired = false;
+  const hasCountdown = Boolean(
+    cd.countdownPanel && cd.midnightPanel &&
+    cd.days && cd.hours && cd.minutes && cd.seconds
+  );
 
-  // ---------- Countdown ----------
-  function updateCountdown() {
-    const now = Date.now();
-    const diff = TARGET - now;
+  let isPreviewing = false;
+  let hasTriggeredMidnight = false;
+  let miniCrackerTimer = null;
+  let wishStatusTimer = null;
 
-    if (diff <= 0 && !midnightFired) {
-      midnightFired = true;
-      triggerMidnight();
-      return;
-    }
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
 
-    if (diff > 0) {
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / (1000 * 60)) % 60);
-      const s = Math.floor((diff / 1000) % 60);
+  function hasConfetti() {
+    return typeof confetti === 'function';
+  }
 
-      if (els.days) els.days.textContent = String(d).padStart(2, '0');
-      if (els.hours) els.hours.textContent = String(h).padStart(2, '0');
-      if (els.minutes) els.minutes.textContent = String(m).padStart(2, '0');
-      if (els.seconds) els.seconds.textContent = String(s).padStart(2, '0');
-    } else {
-      [els.days, els.hours, els.minutes, els.seconds].forEach(el => {
-        if (el) el.textContent = '00';
-      });
+  // ---------- Wishes ----------
+  function loadWishes() {
+    try {
+      const raw = localStorage.getItem(WISH_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(item => typeof item === 'string' && item.trim());
+    } catch (e) {
+      return [];
     }
   }
 
-  // ---------- Midnight surprise ----------
-  function triggerMidnight() {
-    // Cracker / firework barrage across the sky
-    fireCrackers();
-    // Grand finale burst at center
-    setTimeout(() => {
-      confetti({
-        particleCount: 220,
-        spread: 140,
-        origin: { y: 0.6 },
-        colors: ['#ff9ff3', '#feca57', '#ff6b6b', '#54a0ff', '#48dbfb'],
-      });
-    }, 300);
-
-    // Clock hidden, balloons shown
-    if (els.clock) els.clock.style.display = 'none';
-    if (els.message) els.message.innerHTML = "🎆<strong> HAPPY NEW YEAR 2027! 🎆</strong><br><small>Your wishes are floating up to the balloons...</small>";
-    if (els.wishBox) {
-      els.wishBox.setAttribute('aria-hidden', 'false');
-      els.wishBox.style.display = 'block';
-    }
-    if (els.balloonStage) {
-      els.balloonStage.setAttribute('aria-hidden', 'false');
-      els.balloonStage.style.display = 'block';
-      startBalloons();
-    }
-
-    Music.start();
-
-    // Repeat mini crackers every 10s for a minute
-    const end = Date.now() + 60000;
-    const interval = setInterval(() => {
-      fireCrackers();
-      if (Date.now() >= end) clearInterval(interval);
-    }, 10000);
+  function saveWishes(wishes) {
+    try {
+      localStorage.setItem(WISH_KEY, JSON.stringify(wishes));
+    } catch (e) { /* ignore */ }
   }
 
-  // ---------- Firework crackers ----------
-  function fireCrackers() {
-    const colors = ['#ff9ff3', '#feca57', '#ff6b6b', '#54a0ff', '#48dbfb', '#8a6fb8', '#ffbe76', '#ffbe76'];
-    const bursts = 14;
-    let fired = 0;
-    const interval = setInterval(() => {
-      const x = Math.random();
-      confetti({
-        particleCount: 110,
-        spread: 80,
-        origin: { x, y: 0.55 + Math.random() * 0.2 },
-        colors: [colors[Math.floor(Math.random() * colors.length)], colors[Math.floor(Math.random() * colors.length)]],
-      });
-      fired++;
-      if (fired >= bursts) clearInterval(interval);
-    }, 220);
-  }
-
-  // ---------- Balloons ----------
-  let balloons = [];
-
-  function startBalloons() {
-    const stage = els.balloonStage;
-    if (!stage) return;
-
-    const colors = ['#ff6b6b', '#feca57', '#ff9ff3', '#54a0ff', '#48dbfb', '#5f27cd', '#ffbe76'];
-
-    function spawn() {
-      const b = document.createElement('div');
-      b.className = 'balloon';
-      b.style.background = colors[Math.floor(Math.random() * colors.length)];
-      b.style.left = Math.random() * 90 + 5 + '%';
-      b.style.animationDuration = (3 + Math.random() * 3) + 's';
-      b.style.animationDelay = Math.random() * 5 + 's';
-      stage.appendChild(b);
-
-      setTimeout(() => b.remove(), 9000);
-      setTimeout(spawn, 900 + Math.random() * 700);
-    }
-
-    spawn();
-  }
-
-  // ---------- Wish submit ----------
-  if (els.sendWish && els.wishInput) {
-    els.sendWish.addEventListener('click', () => {
-      const text = els.wishInput.value.trim();
-      if (!text) return;
-      fireWishBalloon(text);
-      els.wishInput.value = '';
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#ff9ff3', '#feca57'] });
+  function renderWishes() {
+    if (!cd.wishList || !cd.savedWishesWrap) return;
+    const wishes = loadWishes();
+    cd.wishList.innerHTML = '';
+    cd.savedWishesWrap.hidden = wishes.length === 0;
+    wishes.forEach((text) => {
+      const li = document.createElement('li');
+      li.className = 'wish-chip';
+      li.textContent = text;
+      cd.wishList.appendChild(li);
     });
-    els.wishInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        els.sendWish.click();
+  }
+
+  if (cd.wishForm && cd.wishInput) {
+    cd.wishForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = cd.wishInput.value.trim();
+      if (!text) {
+        cd.wishInput.focus();
+        return;
+      }
+      const wishes = loadWishes();
+      wishes.push(text);
+      saveWishes(wishes);
+      cd.wishInput.value = '';
+      renderWishes();
+
+      if (cd.wishStatus) {
+        cd.wishStatus.hidden = false;
+        if (wishStatusTimer) clearTimeout(wishStatusTimer);
+        wishStatusTimer = setTimeout(() => {
+          cd.wishStatus.hidden = true;
+        }, 2600);
+      }
+
+      if (hasConfetti()) {
+        confetti({
+          particleCount: 40,
+          spread: 70,
+          origin: { x: 0.5, y: 0.82 },
+          colors: CONFETTI_COLORS,
+        });
+      }
+
+      // If the midnight scene is already on screen (preview or after midnight),
+      // relaunch the balloons so the new wish joins them right away.
+      if (cd.midnightPanel && !cd.midnightPanel.hidden) {
+        launchBalloons();
       }
     });
   }
 
-  function fireWishBalloon(text) {
-    const stage = els.balloonStage;
+  // ---------- Firework crackers ----------
+  function fireCrackers() {
+    if (!hasConfetti()) return;
+    const colors = CONFETTI_COLORS.concat(['#9BC7FF', '#FAD3FF', '#E9A77A']);
+
+    // Side cannons
+    confetti({ particleCount: 90, spread: 80, origin: { x: 0.15, y: 0.65 }, colors });
+    confetti({ particleCount: 90, spread: 80, origin: { x: 0.85, y: 0.65 }, colors });
+
+    // Cracker bursts popping across the sky
+    let fired = 0;
+    const total = 8;
+    const timer = setInterval(() => {
+      if (!hasConfetti()) {
+        clearInterval(timer);
+        return;
+      }
+      confetti({
+        particleCount: 65,
+        spread: 65 + Math.random() * 35,
+        startVelocity: 40,
+        origin: { x: 0.12 + Math.random() * 0.76, y: 0.28 + Math.random() * 0.3 },
+        colors,
+      });
+      fired += 1;
+      if (fired >= total) clearInterval(timer);
+    }, 170);
+  }
+
+  function miniCrackers() {
+    if (!hasConfetti()) return;
+    [0.25, 0.5, 0.75].forEach((x, i) => {
+      setTimeout(() => {
+        if (!hasConfetti()) return;
+        confetti({
+          particleCount: 42,
+          spread: 60,
+          startVelocity: 36,
+          origin: { x, y: 0.45 },
+          colors: CONFETTI_COLORS,
+        });
+      }, i * 180);
+    });
+  }
+
+  function startMiniCrackers() {
+    if (miniCrackerTimer) clearInterval(miniCrackerTimer);
+    const startedAt = Date.now();
+    miniCrackerTimer = setInterval(() => {
+      if (Date.now() - startedAt > 60000) {
+        clearInterval(miniCrackerTimer);
+        miniCrackerTimer = null;
+        return;
+      }
+      miniCrackers();
+    }, 10000);
+  }
+
+  // ---------- Rising wish balloons ----------
+  function launchBalloons() {
+    const stage = cd.balloonStage;
     if (!stage) return;
-    const b = document.createElement('div');
-    b.className = 'balloon';
-    b.style.background = '#ff9ff3';
-    b.style.left = '50%';
-    b.style.animationDuration = '4s';
-    b.style.animationDelay = '0s';
-    b.style.opacity = '1';
-    b.style.transform = 'translateX(-50%) translateY(260px)';
-    b.title = text;
-    stage.appendChild(b);
-    setTimeout(() => b.remove(), 9000);
+    stage.innerHTML = '';
+
+    const saved = loadWishes();
+    const items = saved.length > 0 ? saved : DEFAULT_WISHES;
+
+    items.forEach((text, i) => {
+      const balloon = document.createElement('div');
+      balloon.className = 'wish-balloon';
+      balloon.style.left = (10 + ((i * 23) % 76)) + '%';
+      balloon.style.animationDelay = ((i % 8) * 0.65) + 's';
+
+      const orb = document.createElement('div');
+      orb.className = 'wish-orb';
+      orb.textContent = text;
+
+      const stringEl = document.createElement('div');
+      stringEl.className = 'wish-string';
+
+      balloon.appendChild(orb);
+      balloon.appendChild(stringEl);
+      stage.appendChild(balloon);
+
+      // Keep each orb fully inside the viewport, even on narrow screens
+      const stageWidth = stage.clientWidth || window.innerWidth;
+      const desiredLeft = stageWidth * ((10 + ((i * 23) % 76)) / 100);
+      const maxLeft = Math.max(8, stageWidth - balloon.offsetWidth - 8);
+      if (desiredLeft > maxLeft) {
+        balloon.style.left = maxLeft + 'px';
+      }
+    });
+  }
+
+  // ---------- Countdown + midnight reveal ----------
+  function triggerMidnightReveal() {
+    if (cd.countdownPanel) cd.countdownPanel.hidden = true;
+    if (cd.midnightPanel) cd.midnightPanel.hidden = false;
+    if (cd.resetBtn) cd.resetBtn.hidden = !isPreviewing;
+    if (cd.balloonStage) cd.balloonStage.setAttribute('aria-hidden', 'false');
+
+    fireCrackers();
+
+    // Grand finale burst in the centre of the sky
+    setTimeout(() => {
+      if (!hasConfetti()) return;
+      confetti({
+        particleCount: 200,
+        spread: 140,
+        startVelocity: 46,
+        origin: { x: 0.5, y: 0.55 },
+        colors: CONFETTI_COLORS,
+      });
+    }, 300);
+
+    launchBalloons();
+    Music.start();
+    startMiniCrackers();
+  }
+
+  function tick() {
+    if (!hasCountdown || isPreviewing) return;
+
+    const diff = TARGET - Date.now();
+    if (diff <= 0) {
+      if (!hasTriggeredMidnight) {
+        hasTriggeredMidnight = true;
+        triggerMidnightReveal();
+      }
+      return;
+    }
+
+    const totalSec = Math.floor(diff / 1000);
+    cd.days.textContent = pad(Math.floor(totalSec / 86400));
+    cd.hours.textContent = pad(Math.floor((totalSec % 86400) / 3600));
+    cd.minutes.textContent = pad(Math.floor((totalSec % 3600) / 60));
+    cd.seconds.textContent = pad(totalSec % 60);
+  }
+
+  if (cd.previewBtn) {
+    cd.previewBtn.addEventListener('click', () => {
+      isPreviewing = true;
+      triggerMidnightReveal();
+    });
+  }
+
+  if (cd.resetBtn) {
+    cd.resetBtn.addEventListener('click', () => {
+      isPreviewing = false;
+      hasTriggeredMidnight = false;
+      if (miniCrackerTimer) {
+        clearInterval(miniCrackerTimer);
+        miniCrackerTimer = null;
+      }
+      if (cd.midnightPanel) cd.midnightPanel.hidden = true;
+      if (cd.countdownPanel) cd.countdownPanel.hidden = false;
+      if (cd.balloonStage) {
+        cd.balloonStage.innerHTML = '';
+        cd.balloonStage.setAttribute('aria-hidden', 'true');
+      }
+      tick();
+    });
+  }
+
+  if (cd.fireCrackersBtn) {
+    cd.fireCrackersBtn.addEventListener('click', () => {
+      fireCrackers();
+      launchBalloons();
+    });
   }
 
   // ---------- Procedural music: "Auld Lang Syne" music box ----------
@@ -319,10 +444,11 @@
     }
 
     function updateButton() {
-      if (!els.soundBtn) return;
-      els.soundBtn.textContent = playing ? '🔊' : '♪';
-      els.soundBtn.setAttribute('aria-pressed', String(playing));
-      els.soundBtn.setAttribute('aria-label', playing ? 'Mute music' : 'Play music');
+      if (!soundBtn) return;
+      const icon = soundBtn.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = playing ? 'volume_up' : 'music_note';
+      soundBtn.classList.toggle('is-playing', playing);
+      soundBtn.setAttribute('aria-pressed', String(playing));
     }
 
     function start() {
@@ -402,13 +528,15 @@
     return { start, stop, toggle, isPlaying: () => playing };
   })();
 
-  if (els.soundBtn) {
-    els.soundBtn.title = 'Auld Lang Syne 🎵';
-    els.soundBtn.setAttribute('aria-label', 'Play music');
-    els.soundBtn.addEventListener('click', () => Music.toggle());
+  if (soundBtn) {
+    soundBtn.title = 'Auld Lang Syne 🎵';
+    soundBtn.addEventListener('click', () => Music.toggle());
   }
 
   // ---------- Boot ----------
-  setInterval(updateCountdown, 1000);
-  updateCountdown();
+  if (hasCountdown) {
+    renderWishes();
+    tick();
+    setInterval(tick, 1000);
+  }
 })();

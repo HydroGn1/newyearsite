@@ -1,92 +1,158 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Letter to 2027 — Hello 2027</title>
-<link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
-<style>
-  .letter-page { max-width: 700px; margin: 0 auto; padding: 20px 16px 80px; }
-  .letter-page .hero { text-align: center; margin-bottom: 30px; }
-  .letter-page .hero h1 { font-family: 'Playfair Display', serif; font-size: 3rem; margin: 0 0 8px; background: linear-gradient(135deg,#4a1d2e,#8a6fb8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .letter-card { background: #fff; border-radius: 20px; padding: 36px 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); border: 1px solid #f0e6f2; margin-bottom: 24px; position: relative; overflow: hidden; }
-  .letter-card::before { content: "“"; position: absolute; top: 14px; left: 20px; font-size: 140px; font-family: 'Playfair Display', serif; color: #f0e6f2; line-height: 1; z-index: 0; }
-  .letter-card h3 { margin: 0 0 10px; font-family: 'Playfair Display', serif; color: #4a1d2e; font-size: 1.6rem; position: relative; z-index: 1; }
-  .letter-body { font-family: Outfit, sans-serif; line-height: 1.9; color: #3a3a3a; font-size: 1.1rem; position: relative; z-index: 1; }
-  .letter-body p { margin: 0 0 16px; }
-  .letter-body p:last-child { margin-bottom: 0; }
-  .signature { margin-top: 22px; text-align: right; font-style: italic; color: #8a6fb8; font-weight: 600; }
-  .reveal-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; background: transparent; border: 2px solid #d8c3e6; color: #8a6fb8; padding: 10px 20px; border-radius: 12px; font-family: inherit; font-weight: 600; cursor: pointer; transition: all .2s; }
-  .reveal-btn:hover { background: #8a6fb8; color: #fff; border-color: #8a6fb8; }
-  .reveal-btn .arrow { font-size: 1.2rem; transition: transform .2s; }
-  .reveal-btn.open .arrow { transform: rotate(90deg); }
-  .hidden-letter { display: none; background: linear-gradient(135deg,#fdf2f8,#f3e8ff); border: 1px dashed #e1bee7; border-radius: 16px; padding: 26px; margin-top: 14px; animation: fadeIn .6s ease; }
-  @keyframes fadeIn { from { opacity:0; transform: translateY(10px);} to { opacity:1; transform: translateY(0);} }
-  .hidden-letter h4 { margin: 0 0 12px; color: #7a3e9d; font-family: 'Playfair Display', serif; font-size: 1.5rem; }
-  .old-year { font-style: italic; color: #6b21a8; }
-  .candle { font-size: 2rem; margin-right: 8px; }
-  .back-link { grid-area: back; justify-self: start; font-size: 0.9rem; color: #8a6fb8; text-decoration: none; margin-top: 10px; }
-  .back-link:hover { color: #7a5cb3; text-decoration: underline; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letter to 2027 — Hello 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<nav class="top-nav">
-  <a href="index.html" class="logo">Hello 2027 ✨</a>
-  <div class="nav-links">
-    <a href="index.html">Countdown</a>
-    <a href="wishes.html">Wish Lanterns</a>
-    <a href="letter.html" class="active">Letter to 2027</a>
-    <a href="resolutions.html">Resolutions</a>
-  </div>
-  <button id="soundBtn" class="sound-btn" aria-label="Toggle music">♪</button>
-</nav>
+  <!-- Minimal Centered Pill Navigation -->
+  <header class="site-header">
+    <nav class="pill-nav" aria-label="Primary navigation">
+      <a href="index.html" class="pill">Countdown</a>
+      <a href="wishes.html" class="pill">Wish Lanterns</a>
+      <a href="letter.html" class="pill" aria-current="page">Letter to 2027</a>
+      <a href="resolutions.html" class="pill">Resolution Tracker</a>
+    </nav>
+  </header>
 
-<main class="letter-page">
-  <a href="index.html" class="back-link">← Back to countdown</a>
+  <main class="page-main narrow">
 
-  <div class="hero small-hero">
-    <h1>A letter <span style="color:#8a6fb8">to 2027</span></h1>
-    <p>What I'm grateful for, and one hope for the year ahead.</p>
-  </div>
+    <section class="page-head-center">
+      <h1 class="headline">
+        <span class="text-tertiary">Letter to</span> <span class="text-primary italic">2027</span>
+      </h1>
+      <p class="page-sub">Name what you are grateful for, and one honest hope for the year ahead.</p>
+    </section>
 
-  <article class="letter-card">
-    <h3>Dear 2027,</h3>
-    <div class="letter-body">
-      <p>Thank you for the fresh start you promise — blank pages, unwritten stories, and quiet mornings full of possibility.</p>
-      <p>I'm grateful for the people who stayed, the lessons that stuck, and the courage to try again even when things didn't go as planned. Gratitude for small things: strong coffee, long conversations, and the way light changes in December.</p>
-      <p><strong>One hope for this year:</strong> to be present — really present — for the people and moments that matter, and to chase curiosity more than perfection.</p>
+    <!-- Hidden Letter from the Old Year (2026) -->
+    <article class="card" aria-label="A letter from the old year, 2026">
+      <header class="old-letter-head">
+        <div class="old-letter-title-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          <div>
+            <h2 class="card-title">A letter from 2026</h2>
+            <p id="old-letter-subtitle" class="card-sub">Sealed until you are ready</p>
+          </div>
+        </div>
+        <button id="reveal-letter-btn" type="button" class="btn-secondary btn-pill-sm"
+                aria-expanded="false" aria-controls="old-letter-body"
+                aria-label="Reveal the letter from the old year, 2026">Reveal 2026 letter</button>
+      </header>
+
+      <div id="old-letter-body" class="old-letter-body" hidden>
+        <p class="old-letter-text">You made it through every ordinary Tuesday, every sudden change of plans, and every quiet night you thought no one noticed. Leave what felt heavy right here on December 31—carry only what still warms you into 2027.</p>
+        <p class="old-letter-sign">— Yours, 2026</p>
+      </div>
+    </article>
+
+    <!-- Write Letter to 2027 -->
+    <article class="card">
+      <form id="letter-form" class="letter-form">
+        <label class="field">
+          <span class="field-label">Gratitude from 2026</span>
+          <textarea id="gratitude-input" rows="3" placeholder="Name a person, a small habit, or a moment you want to thank..."></textarea>
+        </label>
+
+        <label class="field">
+          <span class="field-label">One hope for 2027</span>
+          <textarea id="hope-input" rows="3" placeholder="What is one gentle or bold thing you hope 2027 holds?"></textarea>
+        </label>
+
+        <div class="letter-actions">
+          <span id="letter-saved-status" class="saved-status" hidden>Saved to this browser</span>
+          <button type="submit" class="btn-gradient letter-save-btn">Save letter</button>
+        </div>
+      </form>
+    </article>
+
+  </main>
+
+  <!-- Minimal Footer with Music Box -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-spacer" aria-hidden="true"></div>
+      <p class="footer-text">A zero-cost, zero-backend personal site by you.</p>
+      <button id="music-toggle" class="music-btn" type="button" aria-label="Toggle Auld Lang Syne music box" aria-pressed="false">
+        <span class="material-symbols-outlined music-icon" aria-hidden="true">music_note</span>
+        <span class="music-label">Auld Lang Syne music box</span>
+      </button>
     </div>
-    <div class="signature">— With hope,<br>You</div>
-    <button class="reveal-btn" id="revealBtn" aria-expanded="false">
-      <span class="arrow">▾</span>Read the letter from the old year
-    </button>
-  </article>
+  </footer>
 
-  <section class="hidden-letter" id="hiddenLetter">
-    <h4><span class="candle">🕯️</span>A letter from the old year</h4>
-    <p class="old-year">"Thank you for everything. I held your joys, your heartbreaks, your late nights and second chances. I wasn't perfect — but I was yours. Now I step aside so you can begin again. Go gently into 2027."</p>
-    <p style="margin-top:10px; color:#999;">Hidden until you're ready to let go.</p>
-  </section>
-</main>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Letter to 2027 logic (runs only on this page)
+    (function () {
+      const LETTER_KEY = 'hello2027_letter';
 
-<script src="script.js"></script>
-<script>
-  const btn = document.getElementById('revealBtn');
-  const panel = document.getElementById('hiddenLetter');
-  const arrow = btn.querySelector('.arrow');
-  btn.addEventListener('click', () => {
-    const open = panel.style.display === 'block';
-    panel.style.display = open ? 'none' : 'block';
-    btn.classList.toggle('open', !open);
-    btn.setAttribute('aria-expanded', String(!open));
-    btn.textContent = (open ? 'Read the letter from the old year' : 'Hide the old year\'s letter') + ' ';
-    btn.appendChild(arrow);
-    if (!open) confetti({ particleCount: 60, spread: 90, origin: { y: 0.6 }, colors: ['#e1bee7','#ff9ff3','#feca57'] });
-  });
-</script>
+      const revealBtn = document.getElementById('reveal-letter-btn');
+      const oldLetterBody = document.getElementById('old-letter-body');
+      const oldLetterSubtitle = document.getElementById('old-letter-subtitle');
+
+      const letterForm = document.getElementById('letter-form');
+      const gratitudeInput = document.getElementById('gratitude-input');
+      const hopeInput = document.getElementById('hope-input');
+      const savedStatus = document.getElementById('letter-saved-status');
+
+      let revealed = false;
+      let statusTimer = null;
+
+      revealBtn.addEventListener('click', () => {
+        revealed = !revealed;
+        oldLetterBody.hidden = !revealed;
+        revealBtn.setAttribute('aria-expanded', String(revealed));
+        oldLetterSubtitle.textContent = revealed ? 'Opened from December 31, 2026' : 'Sealed until you are ready';
+        revealBtn.textContent = revealed ? 'Seal letter' : 'Reveal 2026 letter';
+
+        if (revealed && typeof confetti === 'function') {
+          const colors = ['#CDE1FF', '#FCB88A', '#FAD3FF', '#8CD9A5'];
+          confetti({ particleCount: 70, spread: 95, origin: { y: 0.55 }, colors });
+          setTimeout(() => {
+            if (typeof confetti === 'function') {
+              confetti({ particleCount: 45, spread: 65, origin: { x: 0.75, y: 0.4 }, colors });
+            }
+          }, 180);
+        }
+      });
+
+      function loadLetter() {
+        try {
+          const raw = localStorage.getItem(LETTER_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          gratitudeInput.value = data.gratitude || '';
+          hopeInput.value = data.hope || '';
+        } catch (e) { /* ignore */ }
+      }
+
+      letterForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        try {
+          localStorage.setItem(LETTER_KEY, JSON.stringify({
+            gratitude: gratitudeInput.value.trim(),
+            hope: hopeInput.value.trim(),
+            updatedAt: new Date().toISOString(),
+          }));
+        } catch (err) { /* ignore */ }
+        savedStatus.hidden = false;
+        if (statusTimer) clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => {
+          savedStatus.hidden = true;
+        }, 3000);
+      });
+
+      loadLetter();
+    })();
+  </script>
 </body>
 </html>
