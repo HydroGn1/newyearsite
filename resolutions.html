@@ -20,6 +20,8 @@
   .progress-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent); animation: shimmer 2s infinite; }
   @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
   .res-list { display: flex; flex-direction: column; gap: 12px; }
+  .empty-state { text-align: center; padding: 30px 16px; color: #9b8fb8; background: #fff; border: 2px dashed #e9def3; border-radius: 14px; font-size: 1rem; line-height: 1.7; }
+  .empty-state small { color: #b0a8c4; font-size: 0.85rem; }
   .res-item { background: #fff; border: 2px solid #f0e6f2; border-radius: 14px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); transition: transform .2s, border-color .2s; }
   .res-item:hover { transform: translateY(-2px); border-color: #e1bee7; }
   .res-item.done { opacity: 0.7; border-color: #d1d5db; }
@@ -93,15 +95,30 @@
   const progText = document.getElementById('progText');
   const celebration = document.getElementById('celebration');
 
-  const defaults = [
-    { text: 'Read 12 books', done: false },
-    { text: 'Code something every week', done: false },
-    { text: 'Call family every Sunday', done: false },
-    { text: 'Drink more water', done: false },
-    { text: 'Write one letter a month', done: false },
+  // Previously shipped pre-written resolutions — removed on purpose.
+  const LEGACY_DEFAULTS = [
+    'Read 12 books',
+    'Code something every week',
+    'Call family every Sunday',
+    'Drink more water',
+    'Write one letter a month',
   ];
+  const CLEANED_KEY = 'hello2027_resolutions_cleaned';
 
-  let resolutions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaults;
+  // Start with a blank checklist — no pre-written resolutions.
+  let resolutions = [];
+  try {
+    resolutions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch (e) {
+    resolutions = [];
+  }
+
+  // One-time cleanup: strip any old pre-written defaults that got auto-saved before.
+  if (!localStorage.getItem(CLEANED_KEY)) {
+    resolutions = resolutions.filter(r => !LEGACY_DEFAULTS.includes(r.text));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(resolutions));
+    localStorage.setItem(CLEANED_KEY, '1');
+  }
 
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(resolutions));
@@ -115,6 +132,13 @@
     const pct = total ? Math.round((doneCount / total) * 100) : 0;
     progFill.style.width = pct + '%';
     progText.textContent = pct + '%';
+
+    if (total === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = 'No resolutions yet ✨<br><small>Add your first one below to start your 2027 checklist.</small>';
+      resList.appendChild(empty);
+    }
 
     resolutions.forEach((res, i) => {
       const el = document.createElement('div');
