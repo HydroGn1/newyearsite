@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello 2027 — Midnight Countdown</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Confetti canvas (full screen, behind content) -->
+<canvas id="confetti" class="confetti-canvas"></canvas>
+
+<nav class="top-nav">
+  <a href="index.html" class="logo">Hello 2027 ✨</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Countdown</a>
+    <a href="wishes.html">Wish Lanterns</a>
+    <a href="letter.html">Letter to 2027</a>
+    <a href="resolutions.html">Resolutions</a>
+  </div>
+  <button id="soundBtn" class="sound-btn" aria-label="Toggle music">♪</button>
+</nav>
+
+<main class="countdown-page">
+  <header class="hero">
+    <h1 class="big-year">2027</h1>
+    <h2>Counting down to midnight</h2>
+    <p class="subtitle">A personal surprise site for the first minutes of the new year.</p>
+  </header>
+
+  <div class="countdown-card">
+    <div class="clock" id="clock">
+      <div class="unit"><span class="value" id="days">00</span><span class="label">Days</span></div>
+      <div class="unit"><span class="value" id="hours">00</span><span class="label">Hours</span></div>
+      <div class="unit"><span class="value" id="minutes">00</span><span class="label">Minutes</span></div>
+      <div class="unit"><span class="value" id="seconds">00</span><span class="label">Seconds</span></div>
+    </div>
+
+    <div class="wish-box" id="wishBox" aria-hidden="true">
+      <h3>✨ Make a wish ✨</h3>
+      <textarea id="wishInput" placeholder="Type your wish for 2027..."></textarea>
+      <button id="sendWish" class="btn">Send to the balloons 🎈</button>
+      <p class="hint">Your wish joins the midnight balloon release.</p>
+    </div>
+
+    <div id="countdownMessage" class="countdown-message">
+      The balloons rise at 12:00 AM. Type a wish above to send it skyward.
+    </div>
+  </div>
+
+  <div class="balloon-stage" id="balloonStage" aria-hidden="true">
+    <!-- Balloons are injected here at midnight -->
+  </div>
+
+  <footer class="page-footer">
+    <p>Made with sparkles for the new year.</p>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

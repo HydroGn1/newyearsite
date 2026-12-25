@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resolution Tracker — Hello 2027</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+  .res-page { max-width: 640px; margin: 0 auto; padding: 20px 16px 90px; }
+  .res-page .hero { text-align: center; margin-bottom: 26px; }
+  .res-page .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.6rem; margin: 0 0 8px; color: #4a1d2e; }
+  .res-page .hero p { color: #6b6b6b; margin: 0; }
+  .progress-wrap { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); margin-bottom: 22px; border: 1px solid #f0e6f2; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; margin-bottom: 8px; font-weight: 600; }
+  .progress-bar { height: 10px; background: #ede9f4; border-radius: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg,#8a6fb8,#4a1d2e); border-radius: 6px; transition: width .5s ease; position: relative; }
+  .progress-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent); animation: shimmer 2s infinite; }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+  .res-list { display: flex; flex-direction: column; gap: 12px; }
+  .res-item { background: #fff; border: 2px solid #f0e6f2; border-radius: 14px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); transition: transform .2s, border-color .2s; }
+  .res-item:hover { transform: translateY(-2px); border-color: #e1bee7; }
+  .res-item.done { opacity: 0.7; border-color: #d1d5db; }
+  .res-item.done .res-text { text-decoration: line-through; color: #9ca3af; }
+  .checkbox { width: 24px; height: 24px; border-radius: 8px; border: 2px solid #8a6fb8; background: #fff; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; font-size: 1rem; transition: all .2s; position: relative; }
+  .checkbox:active { transform: scale(0.92); }
+  .checkbox.checked { background: #8a6fb8; border-color: #8a6fb8; color: #fff; }
+  .res-text { flex: 1; font-family: Outfit, sans-serif; font-size: 1rem; color: #333; }
+  .res-item.done .checkbox { background: #8a6fb8; border-color: #8a6fb8; }
+  .add-res { display: flex; gap: 8px; margin-top: 18px; }
+  .add-res input { flex: 1; padding: 12px 14px; border: 2px solid #ede9f4; border-radius: 12px; font-family: inherit; font-size: 0.95rem; }
+  .add-res input:focus { outline: none; border-color: #8a6fb8; }
+  .celebration { text-align: center; margin-top: 26px; padding: 20px; background: linear-gradient(135deg,#fdf2f8,#f3e8ff); border-radius: 16px; border: 1px dashed #e1bee7; display: none; }
+  .celebration.show { display: block; animation: pop .5s ease; }
+  @keyframes pop { 0%{transform:scale(.95)} 100%{transform:scale(1)} }
+  .celebration h3 { margin: 0 0 8px; color: #7a3e9d; font-family: 'Playfair Display', serif; }
+  .celebration p { margin: 0; color: #6b6b6b; }
+  .back-link { grid-area: back; justify-self: start; font-size: 0.9rem; color: #8a6fb8; text-decoration: none; margin-top: 10px; }
+  .back-link:hover { color: #7a5cb3; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="logo">Hello 2027 ✨</a>
+  <div class="nav-links">
+    <a href="index.html">Countdown</a>
+    <a href="wishes.html">Wish Lanterns</a>
+    <a href="letter.html">Letter to 2027</a>
+    <a href="resolutions.html" class="active">Resolutions</a>
+  </div>
+  <button id="soundBtn" class="sound-btn" aria-label="Toggle music">♪</button>
+</nav>
+
+<main class="res-page">
+  <a href="index.html" class="back-link">← Back to countdown</a>
+
+  <div class="hero small-hero">
+    <h1>2027 Resolutions</h1>
+    <p>Fresh-start visuals that keep working well into January.</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span id="progText">0%</span> complete</div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+
+  <div class="res-list" id="resList">
+    <!-- items injected by JS -->
+  </div>
+
+  <div class="add-res">
+    <input type="text" id="newRes" placeholder="Add a new resolution…" maxlength="60">
+    <button id="addResBtn" class="btn">Add</button>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <h3>All done! 🎉</h3>
+    <p>You're off to a brilliant start in 2027.</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="script.js"></script>
+<script>
+  const STORAGE_KEY = 'hello2027_resolutions';
+  const resList = document.getElementById('resList');
+  const newResInput = document.getElementById('newRes');
+  const addResBtn = document.getElementById('addResBtn');
+  const progFill = document.getElementById('progFill');
+  const progText = document.getElementById('progText');
+  const celebration = document.getElementById('celebration');
+
+  const defaults = [
+    { text: 'Read 12 books', done: false },
+    { text: 'Code something every week', done: false },
+    { text: 'Call family every Sunday', done: false },
+    { text: 'Drink more water', done: false },
+    { text: 'Write one letter a month', done: false },
+  ];
+
+  let resolutions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaults;
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(resolutions));
+    render();
+  }
+
+  function render() {
+    resList.innerHTML = '';
+    const doneCount = resolutions.filter(r => r.done).length;
+    const total = resolutions.length;
+    const pct = total ? Math.round((doneCount / total) * 100) : 0;
+    progFill.style.width = pct + '%';
+    progText.textContent = pct + '%';
+
+    resolutions.forEach((res, i) => {
+      const el = document.createElement('div');
+      el.className = 'res-item' + (res.done ? ' done' : '');
+      el.innerHTML = `
+        <div class="checkbox ${res.done ? 'checked' : ''}" role="checkbox" aria-checked="${res.done}" tabindex="0">✓</div>
+        <div class="res-text">${escapeHtml(res.text)}</div>
+        <button class="del" aria-label="Delete" title="Delete" style="background:none;border:none;color:#cbd5e1;font-size:1.2rem;cursor:pointer;padding:4px;border-radius:6px;">×</button>
+      `;
+      const cb = el.querySelector('.checkbox');
+      const del = el.querySelector('.del');
+      cb.addEventListener('click', () => { resolutions[i].done = !resolutions[i].done; save(); });
+      cb.addEventListener('keydown', (e) => { if (e.key === 'Enter') { resolutions[i].done = !resolutions[i].done; save(); } });
+      del.addEventListener('click', () => { resolutions.splice(i, 1); save(); });
+      resList.appendChild(el);
+    });
+
+    if (total && doneCount === total) {
+      celebration.classList.add('show');
+      confetti({ particleCount: 120, spread: 100, origin: { y: 0.6 }, colors: ['#8a6fb8','#4a1d2e','#feca57','#ff9ff3'] });
+    } else {
+      celebration.classList.remove('show');
+    }
+  }
+
+  function escapeHtml(t) {
+    const d = document.createElement('div'); d.textContent = t; return d.innerHTML;
+  }
+
+  addResBtn.addEventListener('click', () => {
+    const t = newResInput.value.trim();
+    if (!t) return;
+    resolutions.push({ text: t, done: false });
+    newResInput.value = '';
+    save();
+  });
+  newResInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { addResBtn.click(); } });
+
+  render();
+</script>
+</body>
+</html>
