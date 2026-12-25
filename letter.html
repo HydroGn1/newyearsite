@@ -83,7 +83,7 @@
     panel.style.display = open ? 'none' : 'block';
     btn.classList.toggle('open', !open);
     btn.setAttribute('aria-expanded', String(!open));
-    btn.textContent = (open ? 'Read the letter from the old year' : 'Hide the old year’s letter') + ' ';
+    btn.textContent = (open ? 'Read the letter from the old year' : 'Hide the old year\'s letter') + ' ';
     btn.appendChild(arrow);
     if (!open) confetti({ particleCount: 60, spread: 90, origin: { y: 0.6 }, colors: ['#e1bee7','#ff9ff3','#feca57'] });
   });

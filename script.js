@@ -60,24 +60,6 @@
     }
   }
 
-  // ---------- Firework crackers ----------
-  function fireCrackers() {
-    const colors = ['#ff9ff3', '#feca57', '#ff6b6b', '#54a0ff', '#48dbfb', '#8a6fb8', '#ffbe76', '#ffbe76'];
-    const bursts = 14;
-    let fired = 0;
-    const interval = setInterval(() => {
-      const x = Math.random();
-      confetti({
-        particleCount: 110,
-        spread: 80,
-        origin: { x, y: 0.55 + Math.random() * 0.2 },
-        colors: [colors[Math.floor(Math.random() * colors.length)], colors[Math.floor(Math.random() * colors.length)]],
-      });
-      fired++;
-      if (fired >= bursts) clearInterval(interval);
-    }, 220);
-  }
-
   // ---------- Midnight surprise ----------
   function triggerMidnight() {
     // Cracker / firework barrage across the sky
@@ -113,6 +95,24 @@
       fireCrackers();
       if (Date.now() >= end) clearInterval(interval);
     }, 10000);
+  }
+
+  // ---------- Firework crackers ----------
+  function fireCrackers() {
+    const colors = ['#ff9ff3', '#feca57', '#ff6b6b', '#54a0ff', '#48dbfb', '#8a6fb8', '#ffbe76', '#ffbe76'];
+    const bursts = 14;
+    let fired = 0;
+    const interval = setInterval(() => {
+      const x = Math.random();
+      confetti({
+        particleCount: 110,
+        spread: 80,
+        origin: { x, y: 0.55 + Math.random() * 0.2 },
+        colors: [colors[Math.floor(Math.random() * colors.length)], colors[Math.floor(Math.random() * colors.length)]],
+      });
+      fired++;
+      if (fired >= bursts) clearInterval(interval);
+    }, 220);
   }
 
   // ---------- Balloons ----------
