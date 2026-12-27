@@ -112,22 +112,59 @@ a { color: inherit; }
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
 }
 
-/* ---------- Header / pill navigation ---------- */
+/* ---------- Header / pill navigation + music toggle ---------- */
 .site-header {
   width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
   padding: 24px 16px;
   position: relative;
   z-index: 20;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
 }
 
 .pill-nav {
+  grid-column: 2;
+  grid-row: 1;
   max-width: 48rem;
-  margin: 0 auto;
+  width: 100%;
+  justify-self: center;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+/* Old-style square ♪ music toggle, sitting at the top right */
+.sound-btn {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.sound-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+.sound-btn.is-playing {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .pill {
@@ -154,7 +191,7 @@ a { color: inherit; }
   color: var(--on-surface);
 }
 
-/* ---------- Footer + music box ---------- */
+/* ---------- Footer ---------- */
 .site-footer {
   width: 100%;
   padding: 16px;
@@ -169,11 +206,9 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
 }
-
-.footer-spacer { display: none; }
 
 .footer-text {
   font-size: 12px;
@@ -183,37 +218,18 @@ a { color: inherit; }
   text-align: center;
 }
 
-.music-btn {
-  background-color: var(--surface-high);
-  color: var(--on-surface);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius);
-  padding: 8px 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: border-color 0.15s var(--ease-state), color 0.15s var(--ease-state);
-}
-.music-btn:hover,
-.music-btn.is-playing {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-.music-btn .music-icon { color: var(--secondary); font-size: 20px; }
-.music-label {
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-
-@media (min-width: 640px) {
-  .footer-inner { flex-direction: row; }
-  .footer-spacer { display: block; width: 12rem; }
-}
 @media (min-width: 768px) {
   .site-footer { padding: 16px 24px; }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) 36px;
+    padding: 16px 16px 12px;
+    row-gap: 8px;
+  }
+  .sound-btn { grid-column: 2; grid-row: 1; }
+  .pill-nav { grid-column: 1 / -1; grid-row: 2; max-width: none; }
 }
 
 /* ---------- Sections / typography ---------- */
@@ -285,7 +301,7 @@ a { color: inherit; }
 .btn-gradient:focus-visible,
 .btn-secondary:focus-visible,
 .preview-btn:focus-visible,
-.music-btn:focus-visible,
+.sound-btn:focus-visible,
 .delete-btn:focus-visible,
 .pill:focus-visible {
   outline: 2px solid var(--primary);

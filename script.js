@@ -297,37 +297,72 @@
 
   // ---------- Procedural music: "Auld Lang Syne" music box ----------
   const Music = (() => {
-    const BEAT = 0.55; // seconds per beat (~109 BPM, gentle flowing feel)
+    const BEAT = 0.6; // seconds per beat (100 BPM, warm lilting feel for the old year's farewell)
 
     const NOTE = {
-      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
       C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
-      C6: 1046.50, E6: 1318.51, G6: 1567.98,
+      C6: 1046.50, D6: 1174.66, E6: 1318.51, F6: 1396.91, G6: 1567.98, A6: 1760.00,
     };
 
-    // Melody [note, beats] — "Auld Lang Syne" (public domain)
+    // Melody [note, beats] — "Auld Lang Syne" (traditional Scottish air, public domain)
+    // Key of F major, 4/4: one-beat pickup + 16 bars (last bar 3 beats) = 64 beats, 56 notes.
     const MELODY = [
-      ['G4', 1], ['G4', 1], ['G4', 1], ['A4', 1], ['G4', 1.5], ['C5', 0.5], ['B4', 2],
-      ['G4', 1], ['G4', 1], ['G4', 1], ['A4', 1], ['G4', 1.5], ['D5', 0.5], ['C5', 2],
-      ['G4', 1], ['G4', 1], ['G5', 1.5], ['E5', 0.5], ['C5', 1.5], ['D5', 0.5], ['B4', 1], ['A4', 1],
-      ['F5', 1.5], ['F5', 0.5], ['E5', 1.5], ['C5', 0.5], ['D5', 1.5], ['C5', 0.5], ['C5', 2],
+      // Pickup ("Should")
+      ['C4', 1],
+      // Verse (bars 1-8)
+      ['F4', 1.5], ['F4', 0.5], ['F4', 1], ['A4', 1],
+      ['G4', 1.5], ['F4', 0.5], ['G4', 1], ['A4', 1],
+      ['F4', 1.5], ['F4', 0.5], ['A4', 1], ['C5', 1],
+      ['D5', 3], ['D5', 1],
+      ['C5', 1.5], ['A4', 0.5], ['A4', 1], ['F4', 1],
+      ['G4', 1.5], ['F4', 0.5], ['G4', 1], ['A4', 1],
+      ['F4', 1.5], ['D4', 0.5], ['D4', 1], ['C4', 1],
+      ['F4', 3], ['D5', 1],
+      // Chorus (bars 9-16)
+      ['C5', 1.5], ['A4', 0.5], ['A4', 1], ['F4', 1],
+      ['G4', 1.5], ['F4', 0.5], ['G4', 1], ['D5', 1],
+      ['C5', 1.5], ['A4', 0.5], ['A4', 1], ['C5', 1],
+      ['D5', 3], ['D5', 1],
+      ['C5', 1.5], ['A4', 0.5], ['A4', 1], ['F4', 1],
+      ['G4', 1.5], ['F4', 0.5], ['G4', 1], ['A4', 1],
+      ['F4', 1.5], ['D4', 0.5], ['D4', 1], ['C4', 1],
+      ['F4', 3],
     ];
 
-    // Warm pad chords { notes, beats } — 32 beats total
+    // Warm pad chords { notes, beats } — F major, aligned to the 64-beat melody
+    // (pickup 1 beat + verse 32 beats + chorus 31 beats = 64 beats)
     const CHORDS = [
-      { notes: ['C4', 'E4', 'G4'], beats: 8 },
-      { notes: ['G3', 'B3', 'D4'], beats: 4 },
-      { notes: ['C4', 'E4', 'G4'], beats: 4 },
-      { notes: ['C4', 'E4', 'G4'], beats: 4 },
-      { notes: ['A3', 'C4', 'E4'], beats: 4 },
-      { notes: ['F3', 'A3', 'C4'], beats: 4 },
-      { notes: ['G3', 'B3', 'D4'], beats: 2 },
-      { notes: ['C4', 'E4', 'G4'], beats: 2 },
+      // Pickup (V)
+      { notes: ['C4', 'E4', 'G4'], beats: 1 },
+      // Verse
+      { notes: ['F3', 'A3', 'C4'], beats: 4 },       // bar 1: F
+      { notes: ['C4', 'E4', 'G4'], beats: 4 },       // bar 2: C
+      { notes: ['F3', 'A3', 'C4'], beats: 4 },       // bar 3: F
+      { notes: ['Bb3', 'D4', 'F4'], beats: 4 },      // bar 4: Bb
+      { notes: ['F3', 'A3', 'C4'], beats: 4 },       // bar 5: F
+      { notes: ['C4', 'E4', 'G4'], beats: 4 },       // bar 6: C
+      { notes: ['Bb3', 'D4', 'F4'], beats: 2 },      // bar 7: Bb
+      { notes: ['C4', 'E4', 'G4'], beats: 2 },       // bar 7: C
+      { notes: ['F3', 'A3', 'C4'], beats: 4 },       // bar 8: F
+      // Chorus
+      { notes: ['F3', 'A3', 'C4'], beats: 4 },       // bar 9: F
+      { notes: ['C4', 'E4', 'G4'], beats: 4 },       // bar 10: C
+      { notes: ['F3', 'A3', 'C4'], beats: 4 },       // bar 11: F
+      { notes: ['Bb3', 'D4', 'F4'], beats: 4 },      // bar 12: Bb
+      { notes: ['F3', 'A3', 'C4'], beats: 4 },       // bar 13: F
+      { notes: ['C4', 'E4', 'G4'], beats: 4 },       // bar 14: C
+      { notes: ['Bb3', 'D4', 'F4'], beats: 2 },      // bar 15: Bb
+      { notes: ['C4', 'E4', 'G4'], beats: 2 },       // bar 15: C
+      { notes: ['F3', 'A3', 'C4'], beats: 3 },       // bar 16: F
     ];
 
-    // High twinkles every 4 beats
-    const SPARKLES = ['C6', 'E6', 'G6', 'C6', 'E6', 'G6', 'E6', 'C6'];
+    // High twinkles — one per bar (16 bars), chord tones of each bar
+    const SPARKLES = [
+      'F6', 'E6', 'A5', 'D6', 'C6', 'G6', 'F6', 'C6',
+      'A5', 'E6', 'F6', 'D6', 'C6', 'G6', 'F6', 'A5',
+    ];
 
     const TOTAL_BEATS = MELODY.reduce((sum, [, b]) => sum + b, 0);
     const CYCLE_SECONDS = TOTAL_BEATS * BEAT;
@@ -437,18 +472,21 @@
         schedulePad(chord.notes.map(n => NOTE[n]), startTime + ct * BEAT, chord.beats);
         ct += chord.beats;
       }
-      // sparkles
-      for (let b = 0; b < TOTAL_BEATS; b += 4) {
-        scheduleSparkle(NOTE[SPARKLES[(b / 4) % SPARKLES.length]], startTime + b * BEAT + 0.02);
+      // sparkles — one at the start of each bar (after the 1-beat pickup)
+      for (let i = 0; i < SPARKLES.length; i++) {
+        const b = 1 + i * 4;
+        if (b < TOTAL_BEATS) {
+          scheduleSparkle(NOTE[SPARKLES[i]], startTime + b * BEAT + 0.02);
+        }
       }
     }
 
     function updateButton() {
       if (!soundBtn) return;
-      const icon = soundBtn.querySelector('.material-symbols-outlined');
-      if (icon) icon.textContent = playing ? 'volume_up' : 'music_note';
+      soundBtn.textContent = playing ? '🔊' : '♪';
       soundBtn.classList.toggle('is-playing', playing);
       soundBtn.setAttribute('aria-pressed', String(playing));
+      soundBtn.setAttribute('aria-label', playing ? 'Mute music' : 'Play music');
     }
 
     function start() {
@@ -530,6 +568,7 @@
 
   if (soundBtn) {
     soundBtn.title = 'Auld Lang Syne 🎵';
+    soundBtn.setAttribute('aria-label', 'Play music');
     soundBtn.addEventListener('click', () => Music.toggle());
   }
 
