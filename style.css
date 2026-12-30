@@ -746,6 +746,32 @@ textarea { resize: vertical; display: block; }
   .lantern-form .text-input { flex: 1; }
 }
 
+.lantern-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.1px;
+  color: var(--on-surface-variant);
+}
+.live-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--success);
+  box-shadow: 0 0 0 0 rgba(140, 217, 165, 0.5);
+  animation: live-pulse 2.4s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(140, 217, 165, 0.5); }
+  70%, 100% { box-shadow: 0 0 0 6px rgba(140, 217, 165, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
 /* ==========================================================================
    Letter to 2027
    ========================================================================== */

@@ -35,7 +35,7 @@
         <p class="page-sub">Release a glowing paper lantern into the 2027 night sky.</p>
       </div>
       <div class="count-pill">
-        <span id="lantern-count" class="count-mono">0 lanterns aloft</span>
+        <span id="lantern-count" class="count-mono" aria-live="polite">0 lanterns aloft</span>
       </div>
     </section>
 
@@ -58,6 +58,10 @@
           <button id="clear-sky-btn" type="button" class="btn-secondary">Clear sky</button>
         </div>
       </form>
+      <p class="lantern-live" role="status">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="lantern-live-text">Live sync · open a second tab to see wishes appear live</span>
+      </p>
     </article>
 
   </main>
@@ -75,7 +79,10 @@
     // Wish Lanterns logic (runs only on this page)
     (function () {
       const STORAGE_KEY = 'hello2027_lanterns';
+      const CHANNEL_NAME = 'hello2027-lanterns';
       const DEFAULT_LANTERNS = ['Quiet mornings', 'More laughter', 'Brave steps'];
+      const PRESENCE_INTERVAL = 5000;
+      const PRESENCE_TTL = 30000;
 
       const canvas = document.getElementById('lantern-canvas');
       const ctx = canvas.getContext('2d');
@@ -83,9 +90,73 @@
       const input = document.getElementById('lantern-input');
       const clearBtn = document.getElementById('clear-sky-btn');
       const countEl = document.getElementById('lantern-count');
+      const liveEl = document.getElementById('lantern-live-text');
 
-      let lanterns = [];
+      const lanterns = []; // visual lanterns currently in this tab's sky
+      let shared = defaultsState(); // last known shared wish list: [{ id, text }]
       let stars = [];
+
+      function makeId() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      const clientId = makeId();
+
+      function cleanText(text) {
+        return typeof text === 'string' ? text.trim().slice(0, 80) : '';
+      }
+
+      function normalizeItems(items) {
+        const seen = new Set();
+        const list = [];
+        items.forEach((item, i) => {
+          let id = '';
+          let text = '';
+          if (typeof item === 'string') {
+            text = cleanText(item);
+            id = 'legacy-' + i;
+          } else if (item && typeof item === 'object') {
+            text = cleanText(item.text);
+            id = typeof item.id === 'string' && item.id ? item.id : 'legacy-' + i;
+          }
+          if (!text) return;
+          let unique = id;
+          let n = 1;
+          while (seen.has(unique)) unique = id + '-' + (n++);
+          seen.add(unique);
+          list.push({ id: unique, text });
+        });
+        return list;
+      }
+
+      function defaultsState() {
+        return DEFAULT_LANTERNS.map((text, i) => ({ id: 'default-' + i, text }));
+      }
+
+      // Missing / unreadable storage -> starter lanterns.
+      // Legacy string arrays -> stable ids so tabs agree on each lantern.
+      // An empty array means the sky was cleared and must stay empty.
+      function parseState(raw) {
+        if (raw === null || raw === undefined) return defaultsState();
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) { return defaultsState(); }
+        if (!Array.isArray(parsed)) return defaultsState();
+        return normalizeItems(parsed);
+      }
+
+      function currentState() {
+        try {
+          return parseState(localStorage.getItem(STORAGE_KEY));
+        } catch (e) {
+          return shared.map(item => ({ id: item.id, text: item.text }));
+        }
+      }
+
+      function writeState(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) { /* ignore */ }
+      }
 
       function resize() {
         const rect = canvas.getBoundingClientRect();
@@ -110,37 +181,41 @@
         }
       }
 
-      function loadLanterns() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              return parsed.filter(t => typeof t === 'string' && t.trim());
-            }
-          }
-        } catch (e) { /* ignore */ }
-        return DEFAULT_LANTERNS.slice();
-      }
-
-      function saveLanterns() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(lanterns.map(l => l.text)));
-        } catch (e) { /* ignore */ }
-      }
-
-      function spawnLantern(text, randomY) {
+      function makeLantern(item, spawn) {
         const rect = canvas.getBoundingClientRect();
         const w = rect.width || 800;
         const h = rect.height || 384;
-        lanterns.push({
-          text,
+        return {
+          id: item.id,
+          text: item.text,
           x: 60 + Math.random() * Math.max(120, w - 120),
-          y: randomY ? 50 + Math.random() * Math.max(60, h - 90) : h - 24,
+          y: spawn === 'random' ? 50 + Math.random() * Math.max(60, h - 90) : h - 24,
           vy: 0.25 + Math.random() * 0.25,
           sway: Math.random() * Math.PI * 2,
           scale: 0.85 + Math.random() * 0.25,
+        };
+      }
+
+      // Reconcile this tab's sky with the latest shared list.
+      // New lanterns rise from the bottom; lanterns cleared elsewhere vanish.
+      function applyState(next, spawn) {
+        shared = next.map(item => ({ id: item.id, text: item.text }));
+        const nextById = new Map(shared.map(item => [item.id, item]));
+
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          if (!nextById.has(lanterns[i].id)) lanterns.splice(i, 1);
+        }
+
+        const existing = new Set(lanterns.map(l => l.id));
+        shared.forEach((item) => {
+          if (!existing.has(item.id)) lanterns.push(makeLantern(item, spawn));
         });
+
+        lanterns.forEach((l) => {
+          const item = nextById.get(l.id);
+          if (item && l.text !== item.text) l.text = item.text;
+        });
+
         updateCount();
       }
 
@@ -223,15 +298,121 @@
         requestAnimationFrame(draw);
       }
 
+      // ---- Live sync across tabs/windows in this browser (zero backend) ----
+      let channel = null;
+      const peers = new Map(); // clientId -> last seen timestamp
+
+      function broadcastSky(list) {
+        if (!channel) return;
+        try {
+          channel.postMessage({ type: 'sky', id: clientId, lanterns: list });
+        } catch (e) { /* ignore */ }
+      }
+
+      function syncFromRemote(fallbackList) {
+        let next;
+        try {
+          next = parseState(localStorage.getItem(STORAGE_KEY));
+        } catch (e) {
+          next = Array.isArray(fallbackList) ? normalizeItems(fallbackList) : shared.slice();
+        }
+        applyState(next, 'rise');
+      }
+
+      function updatePresence() {
+        if (!liveEl) return;
+        const now = Date.now();
+        peers.forEach((lastSeen, id) => {
+          if (now - lastSeen > PRESENCE_TTL) peers.delete(id);
+        });
+        const total = peers.size + 1;
+        liveEl.textContent = total > 1
+          ? 'Live sync · ' + total + ' tabs open in this browser'
+          : 'Live sync · open a second tab to see wishes appear live';
+      }
+
+      function announce() {
+        if (!channel) return;
+        try {
+          channel.postMessage({ type: 'hello', id: clientId });
+        } catch (e) { /* ignore */ }
+      }
+
+      if (typeof BroadcastChannel === 'function') {
+        channel = new BroadcastChannel(CHANNEL_NAME);
+        channel.addEventListener('message', (event) => {
+          const msg = event.data;
+          if (!msg || typeof msg !== 'object' || msg.id === clientId) return;
+
+          if (msg.type === 'sky') {
+            syncFromRemote(msg.lanterns);
+            return;
+          }
+
+          if (msg.type === 'hello') {
+            peers.set(msg.id, Date.now());
+            // Introduce ourselves so the newcomer sees this tab too
+            try {
+              channel.postMessage({ type: 'here', id: clientId });
+            } catch (e) { /* ignore */ }
+            updatePresence();
+          } else if (msg.type === 'here' || msg.type === 'ping') {
+            peers.set(msg.id, Date.now());
+            updatePresence();
+          } else if (msg.type === 'bye') {
+            peers.delete(msg.id);
+            updatePresence();
+          }
+        });
+
+        announce();
+        updatePresence();
+
+        setInterval(() => {
+          try {
+            channel.postMessage({ type: 'ping', id: clientId });
+          } catch (e) { /* ignore */ }
+          updatePresence();
+        }, PRESENCE_INTERVAL);
+
+        window.addEventListener('pagehide', () => {
+          try {
+            channel.postMessage({ type: 'bye', id: clientId });
+          } catch (e) { /* ignore */ }
+        });
+      }
+
+      // Storage events keep sync working even where BroadcastChannel is unavailable
+      window.addEventListener('storage', (event) => {
+        if (event.key !== STORAGE_KEY && event.key !== null) return;
+        syncFromRemote(null);
+      });
+
+      // Catch up if this tab was asleep or restored from the back/forward cache
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        announce();
+        syncFromRemote(null);
+      });
+      window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) return;
+        announce();
+        syncFromRemote(null);
+      });
+
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        const text = input.value.trim();
+        const text = cleanText(input.value);
         if (!text) {
           input.focus();
           return;
         }
-        spawnLantern(text, false);
-        saveLanterns();
+        // Re-read first so wishes added in another tab are merged, not overwritten
+        const next = currentState();
+        next.push({ id: makeId(), text });
+        applyState(next, 'rise');
+        writeState(next);
+        broadcastSky(next);
         input.value = '';
         if (typeof confetti === 'function') {
           confetti({
@@ -244,16 +425,15 @@
       });
 
       clearBtn.addEventListener('click', () => {
-        lanterns = [];
-        saveLanterns();
-        updateCount();
+        applyState([], 'rise');
+        writeState([]);
+        broadcastSky([]);
       });
 
       resize();
       window.addEventListener('resize', resize);
 
-      loadLanterns().forEach((text) => spawnLantern(text, true));
-      updateCount();
+      applyState(currentState(), 'random');
       draw();
     })();
   </script>
